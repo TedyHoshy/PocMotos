@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h1> Nombre: <span id="name"></span> </h1>
+    <p> Precio hora: <span id="price"></span> </p>
+    <ul>
+        <li> Valor Total reparación moto: <span id="total"></span> </li>
+    </ul>
+
+    <script>
+        fetch("http://localhost:3000/calculofinal/0")
+        .then((res) => res.json())
+        .then((res) => {
+            document.getElementById('name').textContent = res.mecanico.name;
+            document.getElementById('price').textContent = res.mecanico.price_hour;
+            document.getElementById('total').textContent = res.res;
+            console.log(res);
+        })
+        .catch((e) => {
+            console.log(e);
+        });
+    </script>
+</body>
+</html>
