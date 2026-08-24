@@ -1,17 +1,26 @@
 [
     {
-        "name": "Yusef", 
+        "name": "Yusef",
         "level": "A",
-        "price_hour": 100000
+        "price_hour": 100000,
+        "id": 0
     },
     {
-        "name": "Marlon", 
+        "name": "Marlon",
         "level": "P",
-        "price_hour": 75000
+        "price_hour": 75000,
+        "id": 1
     },
     {
         "name": "EverNever",
         "level": "B",
-        "price_hour": 50000
+        "price_hour": 50000,
+        "id": 2
+    },
+    {
+        "id": 3,
+        "name": "Jose Castillo",
+        "level": "B",
+        "price_hour": 20000
     }
 ]

@@ -3,28 +3,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Taller Motos | Administracion</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <header>
+        <h1>Administracion del taller</h1>
+        <p>Registra el equipo y los repuestos disponibles para tus reparaciones.</p>
+    </header>
 
-    <h1> Nombre: <span id="name"></span> </h1>
-    <p> Precio hora: <span id="price"></span> </p>
-    <ul>
-        <li> Valor Total reparación moto: <span id="total"></span> </li>
-    </ul>
+    <main>
+        <div id="status" role="status"></div>
+        <div class="forms">
+            <section>
+                <h2>Nuevo mecanico</h2>
+                <form id="mecanico-form">
+                    <input type="hidden" name="id">
+                    <label>Nombre <input name="name" required placeholder="Ej. Yusef"></label>
+                    <label>Nivel <input name="level" required placeholder="Ej. A"></label>
+                    <label>Precio por hora <input name="price_hour" type="number" min="1" required placeholder="100000"></label>
+                    <div class="actions"><button type="submit">Agregar mecanico</button><button class="secondary" id="cancel-mecanico" type="button" hidden>Cancelar</button></div>
+                </form>
+            </section>
+
+            <section>
+                <h2>Nuevo repuesto</h2>
+                <form id="repuesto-form">
+                    <input type="hidden" name="id">
+                    <label>Modelo <input name="modelo" required placeholder="Ej. NKD 125"></label>
+                    <label>Repuesto <input name="repuesto" required placeholder="Ej. Starter"></label>
+                    <label>Precio <input name="precio" type="number" min="1" required placeholder="45000"></label>
+                    <div class="actions"><button type="submit">Agregar repuesto</button><button class="secondary" id="cancel-repuesto" type="button" hidden>Cancelar</button></div>
+                </form>
+            </section>
+
+            <section>
+                <h2>Reparacion</h2>
+                <form id="reparacion-form">
+                    <input type="hidden" name="id">
+                    <label>Mecanico <select id="repair-mecanico" name="mecanico" required></select></label>
+                    <label>VHM, valor hora mecanico <input id="repair-vhm" readonly></label>
+                    <label>TR, tiempo en horas <input name="tr" type="number" min="0.1" step="0.1" value="2.5" required></label>
+                    <label>Repuestos utilizados</label>
+                    <div id="repair-parts" class="parts"></div>
+                    <label>CR, costo de repuestos utilizados <input id="repair-cr" readonly></label>
+                    <div class="actions"><button type="submit">Calcular reparacion</button><button class="secondary" id="cancel-reparacion" type="button" hidden>Cancelar</button></div>
+                </form>
+            </section>
+        </div>
+
+        <div class="lists">
+            <section>
+                <h2>Mecanicos registrados</h2>
+                <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Nivel</th><th>Precio/h</th><th>Acciones</th></tr></thead><tbody id="mecanicos-list"></tbody></table></div>
+            </section>
+            <section>
+                <h2>Repuestos registrados</h2>
+                <div class="table-wrap"><table><thead><tr><th>Modelo</th><th>Repuesto</th><th>Precio</th><th>Acciones</th></tr></thead><tbody id="repuestos-list"></tbody></table></div>
+            </section>
+        </div>
+
+        <section class="calc">
+            <div><strong>VHM</strong> = valor hora del mecanico<br><strong>TR</strong> = tiempo de reparacion<br><strong>CR</strong> = costo de repuestos utilizados</div>
+            <div class="result"><small>Total reparacion</small><strong id="total">--</strong></div>
+        </section>
+
+        <section class="repair-history">
+            <h2>Reparaciones guardadas</h2>
+            <div class="table-wrap"><table><thead><tr><th>Mecanico</th><th>TR</th><th>CR</th><th>Total</th><th>Acciones</th></tr></thead><tbody id="reparaciones-list"></tbody></table></div>
+        </section>
+    </main>
 
     <script>
-        fetch("http://localhost:3000/calculofinal/0")
-        .then((res) => res.json())
-        .then((res) => {
-            document.getElementById('name').textContent = res.mecanico.name;
-            document.getElementById('price').textContent = res.mecanico.price_hour;
-            document.getElementById('total').textContent = res.res;
-            console.log(res);
-        })
-        .catch((e) => {
-            console.log(e);
-        });
+        const API = "http://localhost:3000";
+        const status = document.getElementById("status");
+        let mecanicos = [];
+        let repuestos = [];
+        let reparaciones = [];
+
+        const money = (value) => new Intl.NumberFormat("es-CO", {
+            style: "currency", currency: "COP", maximumFractionDigits: 0
+        }).format(value);
+
+        function showStatus(message, isError = false) {
+            status.textContent = message;
+            status.className = isError ? "error" : "";
+        }
+
+        async function loadData() {
+            const [mecanicosResponse, repuestosResponse] = await Promise.all([
+                fetch(`${API}/mecanicos`), fetch(`${API}/repuestos`)
+            ]);
+            mecanicos = await mecanicosResponse.json();
+            repuestos = await repuestosResponse.json();
+
+            document.getElementById("mecanicos-list").innerHTML = mecanicos.map((item) =>
+                `<tr><td>${item.name}</td><td>${item.level}</td><td>${money(item.price_hour)}</td><td class="actions"><button onclick="editMecanico(${item.id})">Editar</button><button onclick="deleteItem('mecanicos', ${item.id})">Borrar</button></td></tr>`
+            ).join("");
+            document.getElementById("repuestos-list").innerHTML = repuestos.map((item) =>
+                `<tr><td>${item.modelo}</td><td>${item.repuesto}</td><td>${money(item.precio)}</td><td class="actions"><button onclick="editRepuesto(${item.id})">Editar</button><button onclick="deleteItem('repuestos', ${item.id})">Borrar</button></td></tr>`
+            ).join("");
+            document.getElementById("repair-parts").innerHTML = repuestos.map((item) =>
+                `<label><input type="checkbox" name="repuestos" value="${item.id}"> ${item.repuesto} (${item.modelo}) - ${money(item.precio)}</label>`
+            ).join("");
+            document.querySelectorAll("#repair-parts input").forEach((input) => input.addEventListener("change", updateRepairFields));
+
+            const select = document.getElementById("repair-mecanico");
+            select.innerHTML = mecanicos.map((item) =>
+                `<option value="${item.id}">${item.name} - ${money(item.price_hour)}/h</option>`
+            ).join("");
+            updateRepairFields();
+            await loadRepairs();
+        }
+
+        async function loadRepairs() {
+            reparaciones = await (await fetch(`${API}/reparaciones`)).json();
+            document.getElementById("reparaciones-list").innerHTML = reparaciones.map((item) =>
+                `<tr><td>${item.mecanico}</td><td>${item.tr} h</td><td>${money(item.cr)}</td><td>${money(item.total)}</td><td class="actions"><button onclick="editReparacion(${item.id})">Editar</button><button onclick="deleteItem('reparaciones', ${item.id})">Borrar</button></td></tr>`
+            ).join("");
+        }
+
+        async function submitForm(event, endpoint, form) {
+            event.preventDefault();
+            const data = Object.fromEntries(new FormData(form));
+            const id = data.id;
+            delete data.id;
+            data.price_hour = data.price_hour ? Number(data.price_hour) : data.price_hour;
+            data.precio = data.precio ? Number(data.precio) : data.precio;
+            const response = await fetch(`${API}/${endpoint}`, {
+                method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "No se pudo guardar");
+            form.reset();
+            resetForm(form);
+            await loadData();
+            showStatus(`${endpoint === "mecanicos" ? "Mecanico" : "Repuesto"} ${id ? "actualizado" : "agregado"} correctamente.`);
+        }
+
+        function updateRepairFields() {
+            const selected = mecanicos.find((item) => item.id === Number(document.getElementById("repair-mecanico").value));
+            document.getElementById("repair-vhm").value = selected ? money(selected.price_hour) : "--";
+            const selectedIds = Array.from(document.querySelectorAll("#repair-parts input:checked"), (input) => Number(input.value));
+            const cr = repuestos.filter((item) => selectedIds.includes(item.id)).reduce((total, item) => total + item.precio, 0);
+            document.getElementById("repair-cr").value = money(cr);
+            const tr = Number(document.querySelector("#reparacion-form [name=tr]").value) || 0;
+            document.getElementById("total").textContent = selected ? money((selected.price_hour * tr) + cr) : "--";
+        }
+
+        async function calculateRepair(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const repuestosSeleccionados = Array.from(form.querySelectorAll("input[name=repuestos]:checked"), (input) => Number(input.value));
+            const id = form.elements.id.value;
+            const response = await fetch(`${API}/reparaciones${id ? `/${id}` : ""}`, { method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mecanico: form.mecanico.value, tr: form.tr.value, repuestos: repuestosSeleccionados }) });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "No se pudo calcular");
+            document.getElementById("total").textContent = money(result.total);
+            form.reset();
+            resetRepairForm(form);
+            await loadData();
+            showStatus(`Reparacion ${id ? "actualizada" : "guardada"} correctamente.`);
+        }
+
+        async function deleteItem(endpoint, id) {
+            if (!confirm("¿Borrar este registro?")) return;
+            const response = await fetch(`${API}/${endpoint}/${id}`, { method: "DELETE" });
+            if (!response.ok) throw new Error("No se pudo borrar");
+            await loadData();
+            await loadRepairs();
+            showStatus("Registro borrado correctamente.");
+        }
+
+        function editReparacion(id) {
+            const item = reparaciones.find((repair) => repair.id === id);
+            const form = document.getElementById("reparacion-form");
+            form.elements.id.value = item.id;
+            form.mecanico.value = item.mecanico_id;
+            form.tr.value = item.tr;
+            form.querySelectorAll("input[name=repuestos]").forEach((input) => {
+                input.checked = (item.repuestos || []).some((part) => part.id === Number(input.value));
+            });
+            updateRepairFields();
+            form.querySelector("button[type=submit]").textContent = "Guardar cambios";
+            form.querySelector("button[type=button]").hidden = false;
+            form.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function resetRepairForm(form) {
+            form.elements.id.value = "";
+            form.querySelector("button[type=submit]").textContent = "Calcular reparacion";
+            form.querySelector("button[type=button]").hidden = true;
+            form.querySelectorAll("input[name=repuestos]").forEach((input) => { input.checked = false; });
+            updateRepairFields();
+        }
+
+        function editMecanico(id) { fillForm("mecanico-form", mecanicos.find((item) => item.id === id)); }
+        function editRepuesto(id) { fillForm("repuesto-form", repuestos.find((item) => item.id === id)); }
+        function fillForm(formId, item) {
+            const form = document.getElementById(formId);
+            Object.keys(item).forEach((key) => { if (form.elements[key]) form.elements[key].value = item[key]; });
+            form.querySelector("button[type=submit]").textContent = "Guardar cambios";
+            form.querySelector("button[type=button]").hidden = false;
+            form.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function resetForm(form) {
+            form.elements.id.value = "";
+            form.querySelector("button[type=submit]").textContent = form.id === "mecanico-form" ? "Agregar mecanico" : "Agregar repuesto";
+            form.querySelector("button[type=button]").hidden = true;
+        }
+
+        document.getElementById("mecanico-form").addEventListener("submit", (event) => submitForm(event, "mecanicos", event.currentTarget).catch((error) => showStatus(error.message, true)));
+        document.getElementById("repuesto-form").addEventListener("submit", (event) => submitForm(event, "repuestos", event.currentTarget).catch((error) => showStatus(error.message, true)));
+        document.getElementById("reparacion-form").addEventListener("submit", (event) => calculateRepair(event).catch((error) => showStatus(error.message, true)));
+        document.getElementById("repair-mecanico").addEventListener("change", updateRepairFields);
+        document.querySelector("#reparacion-form [name=tr]").addEventListener("input", updateRepairFields);
+        document.getElementById("cancel-mecanico").addEventListener("click", () => { document.getElementById("mecanico-form").reset(); resetForm(document.getElementById("mecanico-form")); });
+        document.getElementById("cancel-repuesto").addEventListener("click", () => { document.getElementById("repuesto-form").reset(); resetForm(document.getElementById("repuesto-form")); });
+        document.getElementById("cancel-reparacion").addEventListener("click", () => { const form = document.getElementById("reparacion-form"); form.reset(); resetRepairForm(form); });
+        loadData().catch(() => showStatus("No se pudo conectar con la API. Inicia el servidor en el puerto 3000.", true));
     </script>
 </body>
 </html>

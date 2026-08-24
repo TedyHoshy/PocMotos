@@ -1,17 +1,26 @@
 [
     {
         "modelo": "nkd 125",
-        "repuesto": "starter", 
+        "repuesto": "starter",
+        "precio": 45000,
+        "id": 0
+    },
+    {
+        "modelo": "nkd 125",
+        "repuesto": "empaque",
+        "precio": 7000,
+        "id": 1
+    },
+    {
+        "modelo": "nkd 125",
+        "repuesto": "bobina",
+        "precio": 123000,
+        "id": 2
+    },
+    {
+        "id": 4,
+        "modelo": "boxer ct 100",
+        "repuesto": "freno delantero",
         "precio": 45000
-    }, 
-    {
-        "modelo": "nkd 125",
-        "repuesto": "empaque", 
-        "precio": 7000
-    }, 
-    {
-        "modelo": "nkd 125",
-        "repuesto": "bobina", 
-        "precio": 123000
     }
 ]
