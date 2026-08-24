@@ -55,121 +55,6 @@
         ]
     },
     {
-        "id": 3,
-        "mecanico_id": 0,
-        "mecanico": "Yusef",
-        "vhm": 100000,
-        "tr": 3,
-        "cr": 88000,
-        "total": 388000,
-        "repuestos": [
-            {
-                "modelo": "nkd 125",
-                "repuesto": "starter",
-                "precio": 45000,
-                "id": 0
-            },
-            {
-                "id": 3,
-                "modelo": "NKD 123",
-                "repuesto": "Starte",
-                "precio": 43000
-            }
-        ]
-    },
-    {
-        "id": 4,
-        "mecanico_id": 1,
-        "mecanico": "Marlon",
-        "vhm": 75000,
-        "tr": 2.5,
-        "cr": 52000,
-        "total": 239500,
-        "repuestos": [
-            {
-                "modelo": "nkd 125",
-                "repuesto": "starter",
-                "precio": 45000,
-                "id": 0
-            },
-            {
-                "modelo": "nkd 125",
-                "repuesto": "empaque",
-                "precio": 7000,
-                "id": 1
-            }
-        ]
-    },
-    {
-        "id": 5,
-        "mecanico_id": 1,
-        "mecanico": "Marlon",
-        "vhm": 75000,
-        "tr": 2.5,
-        "cr": 52000,
-        "total": 239500,
-        "repuestos": [
-            {
-                "modelo": "nkd 125",
-                "repuesto": "starter",
-                "precio": 45000,
-                "id": 0
-            },
-            {
-                "modelo": "nkd 125",
-                "repuesto": "empaque",
-                "precio": 7000,
-                "id": 1
-            }
-        ]
-    },
-    {
-        "id": 6,
-        "mecanico_id": 1,
-        "mecanico": "Marlon",
-        "vhm": 75000,
-        "tr": 2.5,
-        "cr": 52000,
-        "total": 239500,
-        "repuestos": [
-            {
-                "modelo": "nkd 125",
-                "repuesto": "starter",
-                "precio": 45000,
-                "id": 0
-            },
-            {
-                "modelo": "nkd 125",
-                "repuesto": "empaque",
-                "precio": 7000,
-                "id": 1
-            }
-        ]
-    },
-    {
-        "id": 7,
-        "mecanico_id": 1,
-        "mecanico": "Marlon",
-        "vhm": 75000,
-        "tr": 2.5,
-        "cr": 52000,
-        "total": 239500,
-        "repuestos": [
-            {
-                "modelo": "nkd 125",
-                "repuesto": "starter",
-                "precio": 45000,
-                "id": 0
-            },
-            {
-                "modelo": "nkd 125",
-                "repuesto": "empaque",
-                "precio": 7000,
-                "id": 1
-            }
-        ]
-    },
-    {
         "id": 8,
         "mecanico_id": 0,
         "mecanico": "Yusef",
@@ -195,6 +80,29 @@
                 "repuesto": "bobina",
                 "precio": 123000,
                 "id": 2
+            },
+            {
+                "id": 3,
+                "modelo": "boxer ct 100",
+                "repuesto": "freno delantero",
+                "precio": 45000
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "mecanico_id": 3,
+        "mecanico": "Jose Castillo",
+        "vhm": 20000,
+        "tr": 3,
+        "cr": 52000,
+        "total": 112000,
+        "repuestos": [
+            {
+                "modelo": "nkd 125",
+                "repuesto": "empaque",
+                "precio": 7000,
+                "id": 1
             },
             {
                 "id": 3,

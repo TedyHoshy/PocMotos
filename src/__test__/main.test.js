@@ -106,5 +106,7 @@ describe("POST /reparaciones", () => {
             cr,
             total: mecanicos[1].price_hour * 2.5 + cr
         });
+
+        await request(app).delete(`/reparaciones/${response.body.id}`);
     });
 });
