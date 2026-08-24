@@ -30,6 +30,29 @@ app.get("/", (req, res) => {
     });
 });
 
+// http://localhost:3000/pathid/1?anio=2026&info=hola%20a%20todos
+app.get("/pathid/:id", (req, res) => {
+    let id = req.params.id;
+    let { anio, info } = req.query;
+    res.json({
+        "ms":"datos de ID",
+        "id":id,
+        "anio": anio,
+        "informatiom": info
+    });
+});
+
+app.post("/pathid", (req, res) => {
+    let { name, age, phone, email } = req.body;
+    res.json({
+        "ms":"datos de body",
+        "name": name,
+        "age": age,
+        "phone": phone,
+        "email": email
+    });
+});
+
 app.get("/calculofinal/:mecanico", (req, res) => {
 
     const mecanico = parseInt(req.params.mecanico);
